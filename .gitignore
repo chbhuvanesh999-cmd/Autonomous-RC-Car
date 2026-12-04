@@ -1,0 +1,30 @@
+# Python environments and caches
+yolo_env/
+venv/
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# Model weights and exported engines
+*.pt
+*.onnx
+*.engine
+*.tflite
+
+# ROS 2 / colcon generated directories
+build/
+install/
+log/
+
+# IDE / OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Local secrets and machine-specific settings
+.env
+.env.*
+secrets.json
+config.local.*
