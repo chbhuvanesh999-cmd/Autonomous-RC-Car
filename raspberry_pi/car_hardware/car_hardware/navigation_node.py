@@ -1,6 +1,6 @@
 """
-Decision-only navigation prototype.
-It DOES NOT actuate relays or motors. Outputs JSON on /navigation_decision.
+Decision-based navigation controller with guarded relay enable.
+The serial bridge translates enabled decisions into short Arduino commands.
 """
 import json
 import time
@@ -21,7 +21,7 @@ class NavigationNode(Node):
         self.fusion = {}
         self.last_decision = None
         self.timer = self.create_timer(0.1, self.evaluate)
-        self.get_logger().info("Navigation controller started - motors disabled")
+        self.get_logger().info("Navigation controller started")
 
     def sensor_cb(self, msg):
         try:
@@ -68,20 +68,26 @@ class NavigationNode(Node):
                 else:
                     decision, reason = "STOP_UNCERTAIN", "No validated movement decision"
 
+        # Only these three explicitly approved states can energize a relay.
+        motor_enable = decision in (
+            "MOVE_FORWARD", "PLAN_AVOID_LEFT", "PLAN_AVOID_RIGHT"
+        )
         payload = {
             "decision": decision,
             "reason": reason,
             "front_cm": self.front,
             "left_cm": self.left,
             "right_cm": self.right,
-            "motor_enable": False,
+            "motor_enable": motor_enable,
             "timestamp": time.time(),
         }
         out = String()
         out.data = json.dumps(payload)
         self.pub.publish(out)
         if decision != self.last_decision:
-            self.get_logger().info(f"Navigation state: {decision} | {reason}")
+            self.get_logger().info(
+                f"Navigation state: {decision} | motor_enable={motor_enable} | {reason}"
+            )
             self.last_decision = decision
 
 def main(args=None):
